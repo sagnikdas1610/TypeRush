@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   collection,
   query,
@@ -7,18 +7,59 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import { Trophy, ShieldCheck, Medal } from 'lucide-react';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import { LeaderboardEntryRecord } from '../types';
 import { useAuth } from '../context/AuthContext';
 
 export const LeaderboardView: React.FC = () => {
-  const { user, profile, updateUserProfileInfo } = useAuth();
-  const [entries, setEntries] = useState<LeaderboardEntryRecord[]>([]);
+  const { user, profile, results, updateUserProfileInfo } = useAuth();
+  const [serverEntries, setServerEntries] = useState<LeaderboardEntryRecord[]>([]);
+  const [firestoreEntries, setFirestoreEntries] = useState<LeaderboardEntryRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [toggling, setToggling] = useState<boolean>(false);
 
+  const fetchServerLeaderboard = useCallback(async () => {
+    try {
+      const res = await fetch('/api/leaderboard');
+      if (res.ok) {
+        const data = await res.json();
+        const parsed: LeaderboardEntryRecord[] = (data.entries || []).map(
+          (item: {
+            uid: string;
+            displayName: string;
+            bestWpm: number;
+            averageAccuracy: number;
+            testsCompleted: number;
+            optedIn: boolean;
+            updatedAtIso?: string;
+          }) => ({
+            uid: item.uid,
+            displayName: item.displayName || 'Typist',
+            bestWpm: Number(item.bestWpm) || 0,
+            averageAccuracy: Number(item.averageAccuracy) || 0,
+            testsCompleted: Number(item.testsCompleted) || 0,
+            optedIn: Boolean(item.optedIn),
+            updatedAt: item.updatedAtIso ? new Date(item.updatedAtIso) : new Date(),
+          })
+        );
+        setServerEntries(parsed);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    if (!user) return;
+    fetchServerLeaderboard();
+  }, [fetchServerLeaderboard, results.length, profile?.leaderboardOptIn]);
+
+  useEffect(() => {
+    if (!user || user.isFallbackSession || !auth.currentUser) {
+      return;
+    }
+
     const lbQuery = query(
       collection(db, 'leaderboard'),
       where('optedIn', '==', true)
@@ -40,23 +81,63 @@ export const LeaderboardView: React.FC = () => {
             updatedAt: ts?.toDate ? ts.toDate() : new Date(),
           };
         });
-
-        // Sort descending by bestWpm, then averageAccuracy
-        list.sort((a, b) => {
-          if (b.bestWpm !== a.bestWpm) return b.bestWpm - a.bestWpm;
-          return b.averageAccuracy - a.averageAccuracy;
-        });
-
-        setEntries(list.slice(0, 100));
+        setFirestoreEntries(list);
         setLoading(false);
       },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, 'leaderboard');
+      () => {
+        setLoading(false);
       }
     );
 
     return () => unsub();
   }, [user]);
+
+  // Merge Firestore entries, server entries, and current user's live opt-in stats
+  const mergedEntries = React.useMemo(() => {
+    const byUid = new Map<string, LeaderboardEntryRecord>();
+
+    serverEntries.forEach((entry) => {
+      if (entry.optedIn && entry.bestWpm > 0) {
+        byUid.set(entry.uid, entry);
+      }
+    });
+
+    firestoreEntries.forEach((entry) => {
+      if (entry.optedIn && entry.bestWpm > 0) {
+        byUid.set(entry.uid, entry);
+      }
+    });
+
+    if (user && profile) {
+      if (!profile.leaderboardOptIn) {
+        byUid.delete(user.uid);
+      } else if (results.length > 0) {
+        const bestWpm = results.reduce((max, r) => Math.max(max, r.wpm), 0);
+        const avgAcc =
+          Math.round(
+            (results.reduce((sum, r) => sum + r.accuracy, 0) / results.length) * 10
+          ) / 10;
+        if (bestWpm > 0) {
+          byUid.set(user.uid, {
+            uid: user.uid,
+            displayName: profile.displayName || 'Typist',
+            bestWpm,
+            averageAccuracy: avgAcc,
+            testsCompleted: results.length,
+            optedIn: true,
+            updatedAt: new Date(),
+          });
+        }
+      }
+    }
+
+    const list = Array.from(byUid.values());
+    list.sort((a, b) => {
+      if (b.bestWpm !== a.bestWpm) return b.bestWpm - a.bestWpm;
+      return b.averageAccuracy - a.averageAccuracy;
+    });
+    return list.slice(0, 100);
+  }, [serverEntries, firestoreEntries, user, profile, results]);
 
   const handleToggleOptIn = async () => {
     if (!profile) return;
@@ -66,6 +147,7 @@ export const LeaderboardView: React.FC = () => {
         profile.displayName,
         !profile.leaderboardOptIn
       );
+      await fetchServerLeaderboard();
     } finally {
       setToggling(false);
     }
@@ -113,7 +195,7 @@ export const LeaderboardView: React.FC = () => {
           <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
             Loading verified global rankings...
           </div>
-        ) : entries.length === 0 ? (
+        ) : mergedEntries.length === 0 ? (
           <div className="py-12 text-center space-y-2">
             <Trophy className="w-8 h-8 text-amber-400 mx-auto" />
             <p className="text-sm font-bold text-slate-900 dark:text-white">
@@ -136,7 +218,7 @@ export const LeaderboardView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/60 dark:divide-white/10 text-xs">
-                {entries.map((entry, idx) => {
+                {mergedEntries.map((entry, idx) => {
                   const rank = idx + 1;
                   const isCurrentUser = entry.uid === user?.uid;
                   return (

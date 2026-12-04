@@ -10,6 +10,8 @@ interface PublicReceiptViewProps {
   onBackToApp: () => void;
 }
 
+const PUBLIC_RECEIPTS_LOCAL_KEY = 'typerush_public_receipts_v1';
+
 export const PublicReceiptView: React.FC<PublicReceiptViewProps> = ({
   receiptId,
   onBackToApp,
@@ -37,8 +39,68 @@ export const PublicReceiptView: React.FC<PublicReceiptViewProps> = ({
           );
         }
 
-        // 2. Fetch zero-PII public receipt document from /publicReceipts/{receiptId}
-        const docRef = doc(db, 'publicReceipts', valData.receiptId);
+        const verifiedId: string = valData.receiptId;
+
+        // 2. Check server-side zero-PII public receipt cache first
+        try {
+          const srvRes = await fetch(
+            `/api/receipts/public/${encodeURIComponent(verifiedId)}`
+          );
+          if (srvRes.ok) {
+            const srvJson = await srvRes.json();
+            const d = srvJson.receipt;
+            if (d && d.isPublic && !cancelled) {
+              setReceipt({
+                receiptId: d.receiptId,
+                playerName: d.playerName || 'Typist',
+                playerAvatar: d.playerAvatar || '',
+                wpm: Number(d.wpm) || 0,
+                rawWpm: Number(d.rawWpm) || 0,
+                accuracy: Number(d.accuracy) || 0,
+                totalErrors: Number(d.totalErrors) || 0,
+                charactersTyped: Number(d.charactersTyped) || 0,
+                correctCharacters: Number(d.correctCharacters) || 0,
+                incorrectCharacters: Number(d.incorrectCharacters) || 0,
+                duration: Number(d.duration) || 60,
+                difficulty: d.difficulty || 'Medium',
+                category: d.category || 'General Knowledge',
+                mode: d.mode || 'Time Challenge',
+                isPersonalRecord: Boolean(d.isPersonalRecord),
+                previousBestWpm: Number(d.previousBestWpm) || 0,
+                improvementWpm: Number(d.improvementWpm) || 0,
+                achievementId: d.achievementId || '',
+                isPublic: true,
+                createdAt: d.issuedAtIso ? new Date(d.issuedAtIso) : new Date(),
+              });
+              return;
+            }
+          }
+        } catch {
+          // continue to local/Firestore lookup
+        }
+
+        // 3. Check local browser public receipt cache
+        try {
+          const localRaw = localStorage.getItem(PUBLIC_RECEIPTS_LOCAL_KEY);
+          if (localRaw) {
+            const localMap = JSON.parse(localRaw);
+            const localDoc = localMap?.[verifiedId];
+            if (localDoc && localDoc.isPublic && !cancelled) {
+              setReceipt({
+                ...localDoc,
+                createdAt: localDoc.createdAtIso
+                  ? new Date(localDoc.createdAtIso)
+                  : new Date(),
+              });
+              return;
+            }
+          }
+        } catch {
+          // continue to Firestore lookup
+        }
+
+        // 4. Fetch zero-PII public receipt document from Firestore /publicReceipts/{receiptId}
+        const docRef = doc(db, 'publicReceipts', verifiedId);
         const snap = await getDoc(docRef);
 
         if (!snap.exists()) {

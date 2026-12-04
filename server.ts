@@ -352,6 +352,43 @@ app.post('/api/scores/validate', (req: Request, res: Response) => {
   }
 });
 
+// In-memory zero-PII public receipt store & opt-in leaderboard store
+interface ServerPublicReceipt {
+  receiptId: string;
+  playerName: string;
+  playerAvatar: string;
+  wpm: number;
+  rawWpm: number;
+  accuracy: number;
+  totalErrors: number;
+  charactersTyped: number;
+  correctCharacters: number;
+  incorrectCharacters: number;
+  duration: number;
+  difficulty: string;
+  category: string;
+  mode: string;
+  isPersonalRecord: boolean;
+  previousBestWpm: number;
+  improvementWpm: number;
+  achievementId: string;
+  isPublic: boolean;
+  issuedAtIso: string;
+}
+
+interface ServerLeaderboardEntry {
+  uid: string;
+  displayName: string;
+  bestWpm: number;
+  averageAccuracy: number;
+  testsCompleted: number;
+  optedIn: boolean;
+  updatedAtIso: string;
+}
+
+const publicReceiptsStore = new Map<string, ServerPublicReceipt>();
+const leaderboardStore = new Map<string, ServerLeaderboardEntry>();
+
 // GET /api/receipts/validate-id/:receiptId
 // Backend format & integrity guard before fetching a public shareable receipt
 app.get('/api/receipts/validate-id/:receiptId', (req: Request, res: Response) => {
@@ -367,6 +404,111 @@ app.get('/api/receipts/validate-id/:receiptId', (req: Request, res: Response) =>
     valid: true,
     receiptId: rawId,
   });
+});
+
+// POST /api/receipts/publish
+// Publish or unpublish a zero-PII performance receipt on the backend
+app.post('/api/receipts/publish', (req: Request, res: Response) => {
+  try {
+    const body = req.body || {};
+    const receiptId = String(body.receiptId || '').trim();
+    if (!/^TR-[0-9]{4}-[A-Z0-9]{8,20}$/.test(receiptId)) {
+      return res.status(400).json({ error: 'Invalid receipt identifier format.' });
+    }
+
+    if (body.isPublic === false) {
+      publicReceiptsStore.delete(receiptId);
+      return res.status(200).json({ receiptId, isPublic: false });
+    }
+
+    const sanitized: ServerPublicReceipt = {
+      receiptId,
+      playerName: String(body.playerName || 'Typist').trim().slice(0, 80) || 'Typist',
+      playerAvatar: String(body.playerAvatar || '').trim().slice(0, 500),
+      wpm: Math.max(0, Math.min(350, Number(body.wpm) || 0)),
+      rawWpm: Math.max(0, Math.min(400, Number(body.rawWpm) || 0)),
+      accuracy: Math.max(0, Math.min(100, Number(body.accuracy) || 0)),
+      totalErrors: Math.max(0, Math.min(5000, Number(body.totalErrors) || 0)),
+      charactersTyped: Math.max(0, Math.min(50000, Number(body.charactersTyped) || 0)),
+      correctCharacters: Math.max(0, Math.min(50000, Number(body.correctCharacters) || 0)),
+      incorrectCharacters: Math.max(0, Math.min(5000, Number(body.incorrectCharacters) || 0)),
+      duration: Math.max(1, Math.min(3600, Number(body.duration) || 60)),
+      difficulty: ALLOWED_DIFFICULTIES.includes(body.difficulty) ? body.difficulty : 'Medium',
+      category: ALLOWED_CATEGORIES.includes(body.category) ? body.category : 'General Knowledge',
+      mode: String(body.mode || 'Time Challenge').slice(0, 30),
+      isPersonalRecord: Boolean(body.isPersonalRecord),
+      previousBestWpm: Math.max(0, Math.min(350, Number(body.previousBestWpm) || 0)),
+      improvementWpm: Math.max(0, Math.min(350, Number(body.improvementWpm) || 0)),
+      achievementId: String(body.achievementId || '').slice(0, 40),
+      isPublic: true,
+      issuedAtIso: String(body.issuedAtIso || new Date().toISOString()).slice(0, 40),
+    };
+
+    publicReceiptsStore.set(receiptId, sanitized);
+    return res.status(200).json({ receiptId, isPublic: true });
+  } catch (error) {
+    console.error('Receipt publish error:', error);
+    return res.status(500).json({ error: 'Failed to update public receipt status.' });
+  }
+});
+
+// GET /api/receipts/public/:receiptId
+// Retrieve a zero-PII public receipt by receiptId
+app.get('/api/receipts/public/:receiptId', (req: Request, res: Response) => {
+  const rawId = String(req.params.receiptId || '').trim();
+  if (!/^TR-[0-9]{4}-[A-Z0-9]{8,20}$/.test(rawId)) {
+    return res.status(400).json({ error: 'Invalid TypeRush receipt identifier.' });
+  }
+  const found = publicReceiptsStore.get(rawId);
+  if (!found || !found.isPublic) {
+    return res.status(404).json({
+      error: 'Receipt not found in server cache or marked private.',
+    });
+  }
+  return res.status(200).json({ receipt: found });
+});
+
+// POST /api/leaderboard/sync
+// Sync opt-in public leaderboard ranking (zero PII: no email exposed)
+app.post('/api/leaderboard/sync', (req: Request, res: Response) => {
+  try {
+    const body = req.body || {};
+    const uid = String(body.uid || '').trim().slice(0, 128);
+    if (!uid) {
+      return res.status(400).json({ error: 'Invalid user identifier.' });
+    }
+    if (body.optedIn === false) {
+      leaderboardStore.delete(uid);
+      return res.status(200).json({ synced: true, optedIn: false });
+    }
+    const entry: ServerLeaderboardEntry = {
+      uid,
+      displayName: String(body.displayName || 'Typist').trim().slice(0, 80) || 'Typist',
+      bestWpm: Math.max(0, Math.min(350, Number(body.bestWpm) || 0)),
+      averageAccuracy: Math.max(0, Math.min(100, Number(body.averageAccuracy) || 0)),
+      testsCompleted: Math.max(1, Math.min(100000, Number(body.testsCompleted) || 1)),
+      optedIn: true,
+      updatedAtIso: new Date().toISOString(),
+    };
+    leaderboardStore.set(uid, entry);
+    return res.status(200).json({ synced: true, entry });
+  } catch (error) {
+    console.error('Leaderboard sync error:', error);
+    return res.status(500).json({ error: 'Failed to sync leaderboard entry.' });
+  }
+});
+
+// GET /api/leaderboard
+// Return top 100 opt-in public leaderboard entries
+app.get('/api/leaderboard', (_req: Request, res: Response) => {
+  const list = Array.from(leaderboardStore.values())
+    .filter((e) => e.optedIn && e.bestWpm > 0)
+    .sort((a, b) => {
+      if (b.bestWpm !== a.bestWpm) return b.bestWpm - a.bestWpm;
+      return b.averageAccuracy - a.averageAccuracy;
+    })
+    .slice(0, 100);
+  return res.status(200).json({ entries: list });
 });
 
 async function startServer() {

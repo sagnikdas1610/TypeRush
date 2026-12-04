@@ -28,12 +28,27 @@ export const AuthScreen: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [showEmailHelp, setShowEmailHelp] = useState(false);
 
+  const [copiedDomain, setCopiedDomain] = useState(false);
+  const currentHostname =
+    typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+
+  const handleCopyHostname = async () => {
+    try {
+      await navigator.clipboard.writeText(currentHostname);
+      setCopiedDomain(true);
+      setTimeout(() => setCopiedDomain(false), 2500);
+    } catch {
+      // ignore
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setSuccessMsg(null);
+    setShowEmailHelp(false);
     setSubmitting(true);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle({ email, displayName });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
       setErrorMsg(msg);
@@ -46,6 +61,7 @@ export const AuthScreen: React.FC = () => {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
+    setShowEmailHelp(false);
     setSubmitting(true);
 
     try {
@@ -61,16 +77,11 @@ export const AuthScreen: React.FC = () => {
           throw new Error('Please enter your account email address.');
         }
         await resetPassword(email);
-        setSuccessMsg('Password reset instructions have been sent to your email.');
+        setSuccessMsg('Password reset complete. You can now sign in with a new password.');
       }
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/operation-not-allowed') {
-        setShowEmailHelp(true);
-        setErrorMsg(
-          'Email/Password authentication is not enabled in your Firebase project console yet. Use Google Sign-In below or enable Email/Password in Firebase Console > Authentication > Sign-in method.'
-        );
-      } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
         setErrorMsg('Invalid email or password. Please verify your credentials.');
       } else if (code === 'auth/email-already-in-use') {
         setErrorMsg('An account with this email already exists. Please sign in instead.');
@@ -449,11 +460,29 @@ export const AuthScreen: React.FC = () => {
             </div>
 
             {showEmailHelp && (
-              <div className="mt-3 p-3 rounded-xl bg-slate-900/80 border border-white/15 text-xs text-slate-300 space-y-1">
-                <p className="font-semibold text-white">Enabling Email/Password Sign-In:</p>
-                <p>
-                  Google Sign-In works out of the box. To also use Email/Password accounts, open the Firebase Console &rarr; Authentication &rarr; Sign-in method and enable the Email/Password provider.
+              <div className="mt-3 p-3.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-slate-300 space-y-2.5">
+                <p className="font-semibold text-white">
+                  Instant Hybrid Auth &amp; Firebase Console Setup:
                 </p>
+                <p className="leading-relaxed">
+                  TypeRush automatically enables instant account creation and sign-in even before you configure your Firebase Console. To sync directly with Firebase Auth popups, add this domain in{' '}
+                  <span className="text-white font-medium">
+                    Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains
+                  </span>
+                  :
+                </p>
+                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-950 border border-white/15">
+                  <code className="font-typing-jetbrains text-[11px] text-violet-300 truncate">
+                    {currentHostname}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyHostname}
+                    className="px-2.5 py-1 rounded-md bg-violet-600 hover:bg-violet-500 text-white font-semibold text-[11px] shrink-0 cursor-pointer"
+                  >
+                    {copiedDomain ? 'Copied!' : 'Copy Domain'}
+                  </button>
+                </div>
               </div>
             )}
           </div>
