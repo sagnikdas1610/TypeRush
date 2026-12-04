@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono-jetbrains: 'JetBrains Mono', monospace;
+    --font-mono-ibm: 'IBM Plex Mono', monospace;
+    --font-mono-space: 'Space Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.font-typing-jetbrains {
+  font-family: var(--font-mono-jetbrains);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-typing-ibm {
+  font-family: var(--font-mono-ibm);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-typing-space {
+  font-family: var(--font-mono-space);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes caretPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.animate-caret {
+  animation: caretPulse 1.05s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

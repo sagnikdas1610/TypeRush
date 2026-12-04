@@ -1,0 +1,344 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidReceiptId(id) {
+      return id is string && id.size() >= 12 && id.size() <= 64 && id.matches('^TR-[0-9]{4}-[A-Z0-9]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserSettings(s) {
+      return s is map
+        && s.keys().hasAll([
+          'defaultDuration', 'defaultDifficulty', 'defaultCategory', 'language',
+          'showLiveWpm', 'showAccuracy', 'showShortcuts', 'soundEffects',
+          'theme', 'accentColor', 'fontSize', 'typingFont', 'cursorAppearance',
+          'musicEnabled', 'musicVolume', 'dailyGoalMinutes'
+        ])
+        && s.keys().hasOnly([
+          'defaultDuration', 'defaultDifficulty', 'defaultCategory', 'language',
+          'showLiveWpm', 'showAccuracy', 'showShortcuts', 'soundEffects',
+          'theme', 'accentColor', 'fontSize', 'typingFont', 'cursorAppearance',
+          'musicEnabled', 'musicVolume', 'dailyGoalMinutes'
+        ])
+        && s.defaultDuration is number && s.defaultDuration in [15, 30, 60, 120]
+        && s.defaultDifficulty is string && s.defaultDifficulty.size() <= 20 && s.defaultDifficulty in ['Beginner', 'Easy', 'Intermediate', 'Medium', 'Advanced', 'Expert']
+        && s.defaultCategory is string && s.defaultCategory.size() >= 1 && s.defaultCategory.size() <= 40
+        && s.language is string && s.language.size() >= 1 && s.language.size() <= 20
+        && s.showLiveWpm is bool
+        && s.showAccuracy is bool
+        && s.showShortcuts is bool
+        && s.soundEffects is bool
+        && s.theme is string && s.theme.size() <= 10 && s.theme in ['dark', 'light']
+        && s.accentColor is string && s.accentColor.size() <= 15 && s.accentColor in ['violet', 'blue', 'purple']
+        && s.fontSize is string && s.fontSize.size() <= 10 && s.fontSize in ['md', 'lg', 'xl']
+        && s.typingFont is string && s.typingFont.size() <= 20 && s.typingFont in ['jetbrains', 'ibm', 'space']
+        && s.cursorAppearance is string && s.cursorAppearance.size() <= 15 && s.cursorAppearance in ['line', 'block', 'underline']
+        && s.musicEnabled is bool
+        && s.musicVolume is number && s.musicVolume >= 0 && s.musicVolume <= 1
+        && s.dailyGoalMinutes is number && s.dailyGoalMinutes >= 1 && s.dailyGoalMinutes <= 480;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoURL',
+          'createdAt', 'updatedAt', 'leaderboardOptIn', 'settings'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL',
+          'createdAt', 'updatedAt', 'leaderboardOptIn', 'settings'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() <= 254
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.leaderboardOptIn is bool
+        && isValidUserSettings(data.settings);
+    }
+
+    function isValidTypingResult(data) {
+      return data.keys().hasAll([
+          'uid', 'wpm', 'rawWpm', 'accuracy', 'correctCharacters',
+          'incorrectCharacters', 'duration', 'difficulty', 'category', 'mode', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'wpm', 'rawWpm', 'accuracy', 'correctCharacters',
+          'incorrectCharacters', 'duration', 'difficulty', 'category', 'mode', 'createdAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.wpm is number && data.wpm >= 0 && data.wpm <= 350
+        && data.rawWpm is number && data.rawWpm >= 0 && data.rawWpm <= 400
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.correctCharacters is number && data.correctCharacters >= 0 && data.correctCharacters <= 50000
+        && data.incorrectCharacters is number && data.incorrectCharacters >= 0 && data.incorrectCharacters <= 50000
+        && data.duration is number && data.duration >= 1 && data.duration <= 3600
+        && data.difficulty is string && data.difficulty.size() >= 1 && data.difficulty.size() <= 20
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 30
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidDailyActivity(data) {
+      return data.keys().hasAll([
+          'uid', 'date', 'testsCompleted', 'practiceTime', 'wordsTyped', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'date', 'testsCompleted', 'practiceTime', 'wordsTyped', 'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.testsCompleted is number && data.testsCompleted >= 1 && data.testsCompleted <= 10000
+        && data.practiceTime is number && data.practiceTime >= 1 && data.practiceTime <= 86400
+        && data.wordsTyped is number && data.wordsTyped >= 0 && data.wordsTyped <= 500000
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'bestWpm', 'averageAccuracy', 'testsCompleted', 'optedIn', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'bestWpm', 'averageAccuracy', 'testsCompleted', 'optedIn', 'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.bestWpm is number && data.bestWpm >= 0 && data.bestWpm <= 350
+        && data.averageAccuracy is number && data.averageAccuracy >= 0 && data.averageAccuracy <= 100
+        && data.testsCompleted is number && data.testsCompleted >= 0 && data.testsCompleted <= 1000000
+        && data.optedIn is bool
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPerformanceReceipt(data, receiptId) {
+      return data.keys().hasAll([
+          'receiptId', 'uid', 'playerName', 'playerAvatar', 'wpm', 'rawWpm', 'accuracy',
+          'totalErrors', 'charactersTyped', 'correctCharacters', 'incorrectCharacters',
+          'duration', 'difficulty', 'category', 'mode', 'isPersonalRecord',
+          'previousBestWpm', 'improvementWpm', 'achievementId', 'isPublic',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'receiptId', 'uid', 'playerName', 'playerAvatar', 'wpm', 'rawWpm', 'accuracy',
+          'totalErrors', 'charactersTyped', 'correctCharacters', 'incorrectCharacters',
+          'duration', 'difficulty', 'category', 'mode', 'isPersonalRecord',
+          'previousBestWpm', 'improvementWpm', 'achievementId', 'isPublic',
+          'createdAt', 'updatedAt'
+        ])
+        && data.receiptId is string && data.receiptId == receiptId && isValidReceiptId(data.receiptId)
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 80
+        && data.playerAvatar is string && data.playerAvatar.size() <= 500
+        && data.wpm is number && data.wpm >= 0 && data.wpm <= 350
+        && data.rawWpm is number && data.rawWpm >= 0 && data.rawWpm <= 400
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.totalErrors is number && data.totalErrors >= 0 && data.totalErrors <= 50000
+        && data.charactersTyped is number && data.charactersTyped >= 0 && data.charactersTyped <= 100000
+        && data.correctCharacters is number && data.correctCharacters >= 0 && data.correctCharacters <= 50000
+        && data.incorrectCharacters is number && data.incorrectCharacters >= 0 && data.incorrectCharacters <= 50000
+        && data.duration is number && data.duration >= 1 && data.duration <= 3600
+        && data.difficulty is string && data.difficulty.size() >= 1 && data.difficulty.size() <= 20
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 30
+        && data.isPersonalRecord is bool
+        && data.previousBestWpm is number && data.previousBestWpm >= 0 && data.previousBestWpm <= 350
+        && data.improvementWpm is number && data.improvementWpm >= 0 && data.improvementWpm <= 350
+        && data.achievementId is string && data.achievementId.size() <= 64
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicReceipt(data, receiptId) {
+      return data.keys().hasAll([
+          'receiptId', 'playerName', 'playerAvatar', 'wpm', 'rawWpm', 'accuracy',
+          'totalErrors', 'charactersTyped', 'correctCharacters', 'incorrectCharacters',
+          'duration', 'difficulty', 'category', 'mode', 'isPersonalRecord',
+          'previousBestWpm', 'improvementWpm', 'achievementId', 'isPublic',
+          'issuedAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'receiptId', 'playerName', 'playerAvatar', 'wpm', 'rawWpm', 'accuracy',
+          'totalErrors', 'charactersTyped', 'correctCharacters', 'incorrectCharacters',
+          'duration', 'difficulty', 'category', 'mode', 'isPersonalRecord',
+          'previousBestWpm', 'improvementWpm', 'achievementId', 'isPublic',
+          'issuedAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.receiptId is string && data.receiptId == receiptId && isValidReceiptId(data.receiptId)
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 80
+        && data.playerAvatar is string && data.playerAvatar.size() <= 500
+        && data.wpm is number && data.wpm >= 0 && data.wpm <= 350
+        && data.rawWpm is number && data.rawWpm >= 0 && data.rawWpm <= 400
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.totalErrors is number && data.totalErrors >= 0 && data.totalErrors <= 50000
+        && data.charactersTyped is number && data.charactersTyped >= 0 && data.charactersTyped <= 100000
+        && data.correctCharacters is number && data.correctCharacters >= 0 && data.correctCharacters <= 50000
+        && data.incorrectCharacters is number && data.incorrectCharacters >= 0 && data.incorrectCharacters <= 50000
+        && data.duration is number && data.duration >= 1 && data.duration <= 3600
+        && data.difficulty is string && data.difficulty.size() >= 1 && data.difficulty.size() <= 20
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 30
+        && data.isPersonalRecord is bool
+        && data.previousBestWpm is number && data.previousBestWpm >= 0 && data.previousBestWpm <= 350
+        && data.improvementWpm is number && data.improvementWpm >= 0 && data.improvementWpm <= 350
+        && data.achievementId is string && data.achievementId.size() <= 64
+        && data.isPublic is bool
+        && data.issuedAtIso is string && data.issuedAtIso.size() >= 10 && data.issuedAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Users Collection (Strictly Isolated PII)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'settings', 'leaderboardOptIn', 'updatedAt'])
+        );
+      allow delete: if false;
+    }
+
+    // 2. Typing Results Collection (Private per-user history)
+    match /typingResults/{resultId} {
+      allow get: if isSignedIn() && isValidId(resultId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(resultId)
+        && isValidTypingResult(incoming())
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // 3. Daily Activity Collection (Private daily aggregation)
+    match /dailyActivity/{activityId} {
+      allow get: if isSignedIn() && isValidId(activityId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(activityId)
+        && isValidDailyActivity(incoming())
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isSignedIn()
+        && isValidId(activityId)
+        && isValidDailyActivity(incoming())
+        && existing().uid == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().date == existing().date
+        && incoming().diff(existing()).affectedKeys().hasOnly(['testsCompleted', 'practiceTime', 'wordsTyped', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 4. Public Opt-In Leaderboard (Zero PII)
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (existing().optedIn == true || isOwner(userId));
+      allow list: if isSignedIn() && resource.data.optedIn == true;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'bestWpm', 'averageAccuracy', 'testsCompleted', 'optedIn', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // 5. Private Performance Receipts Collection
+    match /receipts/{receiptId} {
+      allow get: if isSignedIn() && isValidReceiptId(receiptId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidReceiptId(receiptId)
+        && isValidPerformanceReceipt(incoming(), receiptId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isSignedIn()
+        && isValidReceiptId(receiptId)
+        && isValidPerformanceReceipt(incoming(), receiptId)
+        && existing().uid == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().receiptId == existing().receiptId
+        && incoming().wpm == existing().wpm
+        && incoming().rawWpm == existing().rawWpm
+        && incoming().accuracy == existing().accuracy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isPublic', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 6. Publicly Shareable Receipts Collection (Zero UID / Zero Email / Single-Doc Get Only)
+    match /publicReceipts/{receiptId} {
+      allow get: if isValidReceiptId(receiptId) && existing().isPublic == true;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidReceiptId(receiptId)
+        && isValidPublicReceipt(incoming(), receiptId)
+        && incoming().isPublic == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/receipts/$(receiptId)).data.uid == request.auth.uid;
+      allow update: if isSignedIn()
+        && isValidReceiptId(receiptId)
+        && isValidPublicReceipt(incoming(), receiptId)
+        && incoming().receiptId == existing().receiptId
+        && incoming().wpm == existing().wpm
+        && incoming().rawWpm == existing().rawWpm
+        && incoming().accuracy == existing().accuracy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && get(/databases/$(database)/documents/receipts/$(receiptId)).data.uid == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isPublic', 'updatedAt']);
+      allow delete: if isSignedIn()
+        && isValidReceiptId(receiptId)
+        && get(/databases/$(database)/documents/receipts/$(receiptId)).data.uid == request.auth.uid;
+    }
+  }
+}
