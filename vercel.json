@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/auth/:path*", "destination": "/api/auth" },
+    { "source": "/api/player/:path*", "destination": "/api/player" },
+    { "source": "/api/statistics", "destination": "/api/player" },
+    { "source": "/api/game/:path*", "destination": "/api/game" },
+    { "source": "/api/ai/:path*", "destination": "/api/ai" },
+    { "source": "/api/achievements", "destination": "/api/social" },
+    { "source": "/api/leaderboard", "destination": "/api/social" },
+    { "source": "/api/receipts/:path*", "destination": "/api/receipts" },
+    { "source": "/api/daily-challenges/:path*", "destination": "/api/daily" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        }
+      ]
+    }
+  ]
+}

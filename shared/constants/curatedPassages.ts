@@ -1,0 +1,34 @@
+import { normalizePassageForTyping } from '../engine/calculations';
+
+const CURATED_LEVEL_PASSAGES: Record<number, string> = {
+  1: 'fast hands learn good form each day as calm focus helps every key land clean and true on time',
+  2: 'steady practice builds clear rhythm and strong habits while small steps turn hard tasks into simple daily wins',
+  3: 'Every morning brings a fresh chance to type with calm focus. Keep your eyes ahead on the line and trust your hands.',
+  4: 'When you sit at your desk, breathe slowly, align your wrists, and strike each key lightly. Accuracy always creates real speed, so stay patient.',
+  5: 'Great typists never chase speed before control. First, they build clean habits across every row, keep their shoulders relaxed, and fix errors right away. Once rhythm locks into place, speed rises naturally with calm confidence and steady focus.',
+  6: 'Consistent pacing turns short bursts into reliable endurance. Rather than rushing the opening line and stumbling halfway through, aim for an even cadence where every word flows smoothly into the next without hesitation.',
+  7: 'Do you notice how punctuation shapes a sentence? "Slow down for symbols," coaches often advise, "and your hands won\'t lose rhythm!" Apostrophes, commas, and question marks feel effortless once your pinkies learn their exact reach.',
+  8: 'Although rapid keystrokes look impressive on screen, true efficiency comes from reading two words ahead; while your fingers finish one phrase, your eyes prepare the next, eliminating awkward pauses between complex clauses.',
+  9: 'Building lasting speed requires deliberate repetition across unfamiliar letter combinations. By staying relaxed during longer paragraphs and refusing to panic after a single slip, you train your muscle memory to recover cleanly under pressure.',
+  10: 'Every challenging milestone tests composure as much as raw velocity. When the countdown ticks steadily beside your passage, trust the fundamentals you practiced earlier: keep your posture upright, read smoothly ahead, and respect every comma, apostrophe, and capital letter until the final period.',
+  11: 'In 2025, benchmark trials recorded 148 participants improving by 24.5% over 6 weeks. Session 3 alone logged 4,290 keystrokes at 96.8% accuracy, proving that 15 minutes of structured practice beats 60 minutes of unfocused repetition.',
+  12: 'Configuration files use strict syntax: [region: "us-east-1"], timeout = 30s, and retry_limit (max 3/min). Missing a single colon, slash, or bracket causes parsers to fail immediately, so deliberate symbol reach matters.',
+  13: 'Empirical studies demonstrate that deliberate cognitive chunking accelerates motor acquisition. As typists internalize frequent morphemes and syntactic transitions, conscious deliberation recedes, yielding fluid, resilient execution even across dense analytical prose.',
+  14: 'Modern software architecture balances latency, observability, and fault isolation across distributed nodes. Because silent regressions compound quickly under load, disciplined engineers pair automated verification with concise documentation that clarifies invariants before complexity overwhelms the team.',
+  15: 'Release v2.4.0 deployed cleanly at 09:45 UTC across 12 clusters (99.98% uptime), yet telemetry flagged 3 subtle edge cases in the retry queue! Inspecting logs under `/var/app/metrics` confirmed that rate-limit headers [X-RateLimit-Remaining: 0] triggered exponential backoff accurately without dropping critical events.',
+  16: 'During distributed consensus, the RaftLeader node broadcasts AppendEntries RPCs containing prevLogIndex and termId metadata. If a follower detects state divergence, it rejects the batch cleanly, prompting incremental log reconciliation until quorum invariants hold.',
+  17: 'Benchmark suite #409 measured p95 latency at 14.2ms (down from 38.7ms); however, cold-start allocations spiked CPU utilization to 82.4%! Applying zero-copy buffers -- alongside strict schema validation -- stabilized throughput across 10,000 concurrent requests/sec.',
+  18: 'Precision under high cadence demands minimal finger travel and zero wasted tension. When your hands hover lightly over home keys, alternating digraphs snap crisply into place, allowing complex technical sentences to unfold at effortless velocity without sacrificing accuracy.',
+  19: 'Telemetry pipelines ingest millions of structured JSON events per minute; consequently, schema drift or malformed timestamps must be quarantined at the edge. Automated dead-letter queues preserve raw payloads while alerting engineers with deterministic stack traces and correlation identifiers.',
+  20: 'At scale, reliability is never accidental: every API gateway enforces strict Zod contracts, bounded transaction retries, and idempotent state transitions [status: "in_progress" -> "completed"]. By isolating untrusted client telemetry behind server-side verification, competitive platforms protect leaderboard integrity while sustaining sub-20ms interactive responsiveness.',
+  21: 'Adaptive mastery emerges when feedback loops calibrate challenge precisely at the edge of current competence. Rather than repeating comfortable patterns, elite performers dissect recurring micro-hesitations, refine awkward transitions, and convert deliberate effort into automatic, high-precision fluency.',
+  22: 'Cross-disciplinary synthesis bridges algorithmic rigor, human-computer interaction, and resilient systems engineering. Whether drafting architectural specifications or tuning low-latency event loops, clear thought translates directly into clean, unambiguous execution at full speed.',
+  23: 'As computational workloads evolve toward real-time inference and interactive collaboration, keyboard fluency remains a decisive force multiplier. Eliminating friction between thought and text empowers engineers, researchers, and writers to iterate rapidly without losing precision.',
+  24: 'At ninety words per minute, even a fleeting lapse in concentration introduces cascading corrections that erode net throughput. Elite consistency demands calm visual lookahead, balanced bilateral cadence, and uncompromising respect for every character, numeral, and punctuation mark.',
+  25: 'Welcome to the Apex AI Overlord trial: the ultimate synthesis of speed, endurance, and surgical precision. Across this final stretch, every transition -- from technical identifiers and bracketed thresholds [min_acc >= 97.5%] to nuanced analytical prose -- tests your complete command of the desktop keyboard. Breathe steadily, trust your lookahead, keep errors near zero, and lock every word cleanly into place to claim TypeRush 2.0 mastery.',
+};
+
+export function getCuratedPassageForLevel(levelNumber: number): string {
+  const raw = CURATED_LEVEL_PASSAGES[levelNumber] ?? CURATED_LEVEL_PASSAGES[1]!;
+  return normalizePassageForTyping(raw);
+}

@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Default deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Owner read-only profile & progress (all writes via Firebase Admin SDK)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    match /userProgress/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // Read-only catalog collections for authenticated users
+    match /levelDefinitions/{levelId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /achievements/{achievementId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // User-owned historical records
+    match /typingSessions/{sessionId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /userAchievements/{docId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /dailyCompletions/{docId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /passageHistory/{passageId} {
+      allow read: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Server-only internal collections (explicitly deny all client access)
+    match /dailyChallenges/{dateKey} {
+      allow read, write: if false;
+    }
+
+    match /receiptBySession/{docId} {
+      allow read, write: if false;
+    }
+
+    match /rateLimits/{docId} {
+      allow read, write: if false;
+    }
+
+    // Public projections (non-PII fields only)
+    match /leaderboardEntries/{uid} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Receipts: readable by owner or anyone when explicitly marked public
+    match /receipts/{receiptId} {
+      allow read: if resource.data.visibility == 'public'
+                  || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+  }
+}

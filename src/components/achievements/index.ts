@@ -1,0 +1,1 @@
+export { AchievementBadgeCard } from './AchievementBadgeCard';
