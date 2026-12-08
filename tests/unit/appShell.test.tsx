@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppProviders, AppRoutes } from '@/app/App';
 import { NAV_ITEMS } from '@/components/layout/navigation';
 import type { AuthAdapter, AuthUserSummary } from '@/features/authentication/authContextInstance';
+import type { DeviceSignals } from '@/features/device-gate/detectDevice';
 import * as aiApi from '@/services/api/aiApi';
 import * as dailyApi from '@/services/api/dailyApi';
 import * as gameApi from '@/services/api/gameApi';
@@ -89,9 +90,22 @@ function createAuthenticatedAdapter(): AuthAdapter {
   };
 }
 
+const DESKTOP_SIGNALS: DeviceSignals = {
+  userAgent:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+  platform: 'Win32',
+  maxTouchPoints: 0,
+  uaDataMobile: false,
+  uaDataPlatform: 'Windows',
+  hasCoarsePrimaryPointer: false,
+  hasFineAnyPointer: true,
+  hasHoverCapability: true,
+  hasNoHover: false,
+};
+
 function renderShell(initialPath = '/') {
   return render(
-    <AppProviders authAdapter={createAuthenticatedAdapter()}>
+    <AppProviders authAdapter={createAuthenticatedAdapter()} deviceSignals={DESKTOP_SIGNALS}>
       <MemoryRouter initialEntries={[initialPath]}>
         <AppRoutes />
       </MemoryRouter>
