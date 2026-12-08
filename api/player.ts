@@ -2,15 +2,15 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
   computeStatisticsAggregation,
   type StatisticsSessionRecord,
-} from '../shared/engine/statistics';
-import { DEFAULT_PLAYER_PREFERENCES, UpdateProfileSchema } from '../shared/schemas/player';
-import { StatisticsQuerySchema } from '../shared/schemas/receipts';
-import type { TypingSessionMode } from '../shared/types/dashboard';
-import type { PlayerProfile, PlayerProgress } from '../shared/types/player';
-import type { FirestoreLike } from './auth';
-import type { GameFirestoreLike } from './game';
-import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware';
-import { getAdminFirestore } from './_lib/firebaseAdmin';
+} from '../shared/engine/statistics.js';
+import { DEFAULT_PLAYER_PREFERENCES, UpdateProfileSchema } from '../shared/schemas/player.js';
+import { StatisticsQuerySchema } from '../shared/schemas/receipts.js';
+import type { TypingSessionMode } from '../shared/types/dashboard.js';
+import type { PlayerProfile, PlayerProgress } from '../shared/types/player.js';
+import type { FirestoreLike } from './auth.js';
+import type { GameFirestoreLike } from './game.js';
+import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware.js';
+import { getAdminFirestore } from './_lib/firebaseAdmin.js';
 import {
   getRequestPathname,
   getRequestQuery,
@@ -18,8 +18,8 @@ import {
   sendSuccess,
   type ApiRequestLike,
   type ApiResponseLike,
-} from './_lib/http';
-import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit';
+} from './_lib/http.js';
+import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit.js';
 
 export interface PlayerApiDeps {
   verifyIdToken?: VerifyIdTokenFn;

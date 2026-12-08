@@ -1,15 +1,15 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { DEFAULT_PLAYER_PREFERENCES } from '../shared/schemas/player';
+import { DEFAULT_PLAYER_PREFERENCES } from '../shared/schemas/player.js';
 import type {
   AuthSessionData,
   LevelState,
   PlayerProfile,
   PlayerProgress,
-} from '../shared/types/player';
-import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware';
-import { getAdminFirestore } from './_lib/firebaseAdmin';
-import { sendError, sendSuccess, type ApiRequestLike, type ApiResponseLike } from './_lib/http';
-import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit';
+} from '../shared/types/player.js';
+import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware.js';
+import { getAdminFirestore } from './_lib/firebaseAdmin.js';
+import { sendError, sendSuccess, type ApiRequestLike, type ApiResponseLike } from './_lib/http.js';
+import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit.js';
 
 export interface DocRefLike {
   id: string;

@@ -1,14 +1,14 @@
 import { GoogleGenAI } from '@google/genai';
-import { getLevelDefinition } from '../../shared/constants/levels';
-import { normalizePassageForTyping } from '../../shared/engine/calculations';
+import { getLevelDefinition } from '../../shared/constants/levels.js';
+import { normalizePassageForTyping } from '../../shared/engine/calculations.js';
 import {
   GeminiAdaptiveOutputSchema,
   GeminiPassageOutputSchema,
   type GeneratePassageRequest,
-} from '../../shared/schemas/ai';
-import type { AdaptiveMetricsSummary, PassageLength } from '../../shared/types/ai';
-import type { LevelDifficulty } from '../../shared/types/game';
-import { getGeminiEnv, MissingGeminiEnvError, type GeminiEnv } from './env';
+} from '../../shared/schemas/ai.js';
+import type { AdaptiveMetricsSummary, PassageLength } from '../../shared/types/ai.js';
+import type { LevelDifficulty } from '../../shared/types/game.js';
+import { getGeminiEnv, MissingGeminiEnvError, type GeminiEnv } from './env.js';
 
 export class GeminiServiceError extends Error {
   readonly status: number;

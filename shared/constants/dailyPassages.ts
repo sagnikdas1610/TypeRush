@@ -1,4 +1,4 @@
-import { normalizePassageForTyping } from '../engine/calculations';
+import { normalizePassageForTyping } from '../engine/calculations.js';
 
 export interface DailyFallbackTemplate {
   title: string;

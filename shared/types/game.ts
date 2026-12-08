@@ -1,7 +1,7 @@
-import type { TypingMetrics } from '../engine/types';
-import type { UnlockedAchievementSummary } from './achievements';
-import type { TypingSessionMode } from './dashboard';
-import type { PlayerProgress } from './player';
+import type { TypingMetrics } from '../engine/types.js';
+import type { UnlockedAchievementSummary } from './achievements.js';
+import type { TypingSessionMode } from './dashboard.js';
+import type { PlayerProgress } from './player.js';
 
 export type LevelDifficulty = 'beginner' | 'intermediate' | 'advanced' | 'expert' | 'master';
 export type PassageSource = 'curated' | 'gemini_ai';

@@ -2,21 +2,21 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
   ACHIEVEMENT_DEFINITIONS,
   computeAchievementProgress,
-} from '../shared/constants/achievements';
-import { computeXpMilestone, getStageInfo } from '../shared/constants/stages';
-import { LeaderboardQuerySchema } from '../shared/schemas/leaderboard';
+} from '../shared/constants/achievements.js';
+import { computeXpMilestone, getStageInfo } from '../shared/constants/stages.js';
+import { LeaderboardQuerySchema } from '../shared/schemas/leaderboard.js';
 import type {
   AchievementsResponse,
   AchievementWithStatus,
-} from '../shared/types/achievements';
+} from '../shared/types/achievements.js';
 import type {
   LeaderboardEntry,
   LeaderboardResponse,
   LeaderboardSortBy,
-} from '../shared/types/leaderboard';
-import type { PlayerProgress } from '../shared/types/player';
-import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware';
-import { getAdminFirestore } from './_lib/firebaseAdmin';
+} from '../shared/types/leaderboard.js';
+import type { PlayerProgress } from '../shared/types/player.js';
+import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware.js';
+import { getAdminFirestore } from './_lib/firebaseAdmin.js';
 import {
   getRequestPathname,
   getRequestQuery,
@@ -24,8 +24,8 @@ import {
   sendSuccess,
   type ApiRequestLike,
   type ApiResponseLike,
-} from './_lib/http';
-import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit';
+} from './_lib/http.js';
+import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit.js';
 
 export interface SocialQueryDocSnapLike {
   id: string;

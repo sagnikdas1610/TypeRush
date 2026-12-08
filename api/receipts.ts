@@ -1,13 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { evaluateEligibleAchievements } from '../shared/constants/achievements';
-import { getStageForLevel } from '../shared/constants/stages';
+import { evaluateEligibleAchievements } from '../shared/constants/achievements.js';
+import { getStageForLevel } from '../shared/constants/stages.js';
 import {
   CreateReceiptSchema,
   UpdateReceiptVisibilitySchema,
-} from '../shared/schemas/receipts';
-import type { TypingSessionMode } from '../shared/types/dashboard';
-import type { PlayerProgress } from '../shared/types/player';
+} from '../shared/schemas/receipts.js';
+import type { TypingSessionMode } from '../shared/types/dashboard.js';
+import type { PlayerProgress } from '../shared/types/player.js';
 import type {
   CreateReceiptResponse,
   GetReceiptResponse,
@@ -15,13 +15,13 @@ import type {
   PerformanceReceipt,
   ReceiptVisibility,
   UpdateReceiptVisibilityResponse,
-} from '../shared/types/receipts';
+} from '../shared/types/receipts.js';
 import {
   commitAchievementUnlocks,
   prepareAchievementUnlocks,
-} from './_lib/achievements';
-import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware';
-import { getAdminFirestore } from './_lib/firebaseAdmin';
+} from './_lib/achievements.js';
+import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware.js';
+import { getAdminFirestore } from './_lib/firebaseAdmin.js';
 import {
   extractBearerToken,
   getClientIp,
@@ -30,9 +30,9 @@ import {
   sendSuccess,
   type ApiRequestLike,
   type ApiResponseLike,
-} from './_lib/http';
-import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit';
-import type { GameFirestoreLike } from './game';
+} from './_lib/http.js';
+import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit.js';
+import type { GameFirestoreLike } from './game.js';
 
 export interface ReceiptsApiDeps {
   verifyIdToken?: VerifyIdTokenFn;

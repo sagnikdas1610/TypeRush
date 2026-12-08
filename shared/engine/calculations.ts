@@ -3,7 +3,7 @@ import type {
   PassEvaluationResult,
   TypingCharToken,
   TypingMetrics,
-} from './types';
+} from './types.js';
 
 export function roundToOneDecimal(value: number): number {
   if (!Number.isFinite(value)) return 0;

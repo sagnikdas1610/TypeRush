@@ -1,4 +1,4 @@
-import type { LevelDefinition } from '../types/game';
+import type { LevelDefinition } from '../types/game.js';
 
 export const LEVEL_DEFINITIONS: readonly LevelDefinition[] = [
   // STAGE 1: BEGINNER (Levels 1-5)

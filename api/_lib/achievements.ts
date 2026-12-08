@@ -1,7 +1,7 @@
 import type {
   AchievementDefinition,
   UnlockedAchievementSummary,
-} from '../../shared/types/achievements';
+} from '../../shared/types/achievements.js';
 
 export interface AchievementDocRefLike {
   id: string;

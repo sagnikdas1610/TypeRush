@@ -1,6 +1,6 @@
 import type { DecodedIdToken } from 'firebase-admin/auth';
-import { getAdminAuth } from './firebaseAdmin';
-import { extractBearerToken, type ApiRequestLike } from './http';
+import { getAdminAuth } from './firebaseAdmin.js';
+import { extractBearerToken, type ApiRequestLike } from './http.js';
 
 export interface AuthenticatedUser {
   uid: string;

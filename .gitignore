@@ -24,3 +24,6 @@ test-results/
 .DS_Store
 Thumbs.db
 debug.log
+
+.vercel
+.env*

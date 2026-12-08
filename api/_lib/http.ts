@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ApiErrorResponse, ApiMeta, ApiSuccessResponse } from '../../shared/types/player';
+import type { ApiErrorResponse, ApiMeta, ApiSuccessResponse } from '../../shared/types/player.js';
 
 export interface ApiRequestLike {
   method?: string;

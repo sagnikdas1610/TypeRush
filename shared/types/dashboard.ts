@@ -1,5 +1,5 @@
-import type { XpMilestoneInfo } from '../constants/stages';
-import type { PlayerProfile, PlayerProgress } from './player';
+import type { XpMilestoneInfo } from '../constants/stages.js';
+import type { PlayerProfile, PlayerProgress } from './player.js';
 
 export type TypingSessionMode =
   | 'campaign'

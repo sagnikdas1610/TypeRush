@@ -1,4 +1,4 @@
-import { normalizePassageForTyping } from '../engine/calculations';
+import { normalizePassageForTyping } from '../engine/calculations.js';
 
 const CURATED_LEVEL_PASSAGES: Record<number, string> = {
   1: 'fast hands learn good form each day as calm focus helps every key land clean and true on time',

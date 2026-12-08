@@ -1,43 +1,43 @@
 import { createHash } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { evaluateEligibleAchievements } from '../shared/constants/achievements';
-import { getDeterministicDailyFallback } from '../shared/constants/dailyPassages';
+import { evaluateEligibleAchievements } from '../shared/constants/achievements.js';
+import { getDeterministicDailyFallback } from '../shared/constants/dailyPassages.js';
 import {
   computeXpMilestone,
   getNextUtcMidnightIso,
   getUtcDateKey,
   getYesterdayUtcDateKey,
-} from '../shared/constants/stages';
+} from '../shared/constants/stages.js';
 import {
   computeTypingMetrics,
   evaluatePassCriteria,
   normalizePassageForTyping,
   roundToOneDecimal,
-} from '../shared/engine/calculations';
-import { CompleteGameSchema } from '../shared/schemas/game';
+} from '../shared/engine/calculations.js';
+import { CompleteGameSchema } from '../shared/schemas/game.js';
 import type {
   CompleteDailyResponse,
   DailyChallengeDefinition,
   DailyChallengeTodayResponse,
   DailyCompletionRecord,
-} from '../shared/types/daily';
-import type { PlayerProgress } from '../shared/types/player';
+} from '../shared/types/daily.js';
+import type { PlayerProgress } from '../shared/types/player.js';
 import {
   commitAchievementUnlocks,
   prepareAchievementUnlocks,
-} from './_lib/achievements';
-import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware';
-import { getAdminFirestore } from './_lib/firebaseAdmin';
-import { generatePassageWithGemini } from './_lib/geminiClient';
+} from './_lib/achievements.js';
+import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware.js';
+import { getAdminFirestore } from './_lib/firebaseAdmin.js';
+import { generatePassageWithGemini } from './_lib/geminiClient.js';
 import {
   getRequestPathname,
   sendError,
   sendSuccess,
   type ApiRequestLike,
   type ApiResponseLike,
-} from './_lib/http';
-import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit';
-import type { GameFirestoreLike } from './game';
+} from './_lib/http.js';
+import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit.js';
+import type { GameFirestoreLike } from './game.js';
 
 export interface DailyApiDeps {
   verifyIdToken?: VerifyIdTokenFn;

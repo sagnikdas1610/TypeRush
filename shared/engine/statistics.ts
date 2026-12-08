@@ -1,6 +1,6 @@
-import { getStageForLevel, getUtcDateKey, STAGES } from '../constants/stages';
-import type { RecentSessionSummary, TypingSessionMode } from '../types/dashboard';
-import type { PlayerProgress } from '../types/player';
+import { getStageForLevel, getUtcDateKey, STAGES } from '../constants/stages.js';
+import type { RecentSessionSummary, TypingSessionMode } from '../types/dashboard.js';
+import type { PlayerProgress } from '../types/player.js';
 import type {
   DailyActivityCell,
   ModeBreakdownItem,
@@ -9,8 +9,8 @@ import type {
   StatsModeFilter,
   StatsRange,
   StatsTimeSeriesPoint,
-} from '../types/statistics';
-import { roundToOneDecimal } from './calculations';
+} from '../types/statistics.js';
+import { roundToOneDecimal } from './calculations.js';
 
 export interface StatisticsSessionRecord {
   sessionId: string;

@@ -1,7 +1,7 @@
-import type { TypingMetrics } from '../engine/types';
-import type { UnlockedAchievementSummary } from './achievements';
-import type { PassageSource } from './game';
-import type { PlayerProgress } from './player';
+import type { TypingMetrics } from '../engine/types.js';
+import type { UnlockedAchievementSummary } from './achievements.js';
+import type { PassageSource } from './game.js';
+import type { PlayerProgress } from './player.js';
 
 export interface DailyProgressStatsSummary {
   bestWpm: number;

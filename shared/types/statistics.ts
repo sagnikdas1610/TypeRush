@@ -1,4 +1,4 @@
-import type { RecentSessionSummary, TypingSessionMode } from './dashboard';
+import type { RecentSessionSummary, TypingSessionMode } from './dashboard.js';
 
 export type StatsRange = '7d' | '30d' | '90d' | 'all';
 export type StatsModeFilter = 'all' | TypingSessionMode;

@@ -1,4 +1,4 @@
-import type { ApiResponseLike } from './http';
+import type { ApiResponseLike } from './http.js';
 
 export interface RateLimitResult {
   allowed: boolean;

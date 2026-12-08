@@ -1,28 +1,28 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { GeneratePassageRequestSchema, type GeneratePassageRequest } from '../shared/schemas/ai';
+import { GeneratePassageRequestSchema, type GeneratePassageRequest } from '../shared/schemas/ai.js';
 import type {
   AdaptiveMetricsSummary,
   GeneratedPassageResponse,
   PassageLength,
   RecommendDifficultyResponse,
-} from '../shared/types/ai';
-import type { LevelDifficulty } from '../shared/types/game';
-import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware';
-import { getAdminFirestore } from './_lib/firebaseAdmin';
+} from '../shared/types/ai.js';
+import type { LevelDifficulty } from '../shared/types/game.js';
+import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware.js';
+import { getAdminFirestore } from './_lib/firebaseAdmin.js';
 import {
   GeminiServiceError,
   generateAdaptiveCoachingWithGemini,
   generatePassageWithGemini,
-} from './_lib/geminiClient';
+} from './_lib/geminiClient.js';
 import {
   getRequestPathname,
   sendError,
   sendSuccess,
   type ApiRequestLike,
   type ApiResponseLike,
-} from './_lib/http';
-import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit';
+} from './_lib/http.js';
+import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit.js';
 
 export interface AiQueryDocSnapLike {
   id: string;

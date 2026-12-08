@@ -1,6 +1,6 @@
-import type { AchievementDefinition } from '../types/achievements';
-import type { TypingSessionMode } from '../types/dashboard';
-import type { PlayerProgress } from '../types/player';
+import type { AchievementDefinition } from '../types/achievements.js';
+import type { TypingSessionMode } from '../types/dashboard.js';
+import type { PlayerProgress } from '../types/player.js';
 
 export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {

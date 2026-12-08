@@ -1,4 +1,4 @@
-import type { XpMilestoneInfo } from '../constants/stages';
+import type { XpMilestoneInfo } from '../constants/stages.js';
 
 export type AchievementCategory =
   | 'progression'

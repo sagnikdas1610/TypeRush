@@ -1,10 +1,10 @@
-import { computeTypingMetrics, normalizePassageForTyping } from './calculations';
+import { computeTypingMetrics, normalizePassageForTyping } from './calculations.js';
 import type {
   TypingEngineConfig,
   TypingEngineState,
   TypingMetrics,
   TypingSubmissionPayload,
-} from './types';
+} from './types.js';
 
 function isTerminalStatus(status: TypingEngineState['status']): boolean {
   return status === 'completed' || status === 'failed_timeout' || status === 'abandoned';

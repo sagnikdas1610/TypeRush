@@ -1,5 +1,5 @@
-import type { UnlockedAchievementSummary } from './achievements';
-import type { TypingSessionMode } from './dashboard';
+import type { UnlockedAchievementSummary } from './achievements.js';
+import type { TypingSessionMode } from './dashboard.js';
 
 export type ReceiptVisibility = 'private' | 'public';
 

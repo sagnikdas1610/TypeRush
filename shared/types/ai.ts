@@ -1,4 +1,4 @@
-import type { LevelDifficulty } from './game';
+import type { LevelDifficulty } from './game.js';
 
 export type AiGenerationMode = 'ai_my_choice' | 'ai_choice' | 'ai_custom' | 'boss';
 export type PassageLength = 'short' | 'medium' | 'long';

@@ -1,51 +1,51 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { evaluateEligibleAchievements } from '../shared/constants/achievements';
-import { getCuratedPassageForLevel } from '../shared/constants/curatedPassages';
-import { getDeterministicDailyFallback } from '../shared/constants/dailyPassages';
-import { getLevelDefinition, LEVEL_DEFINITIONS } from '../shared/constants/levels';
+import { evaluateEligibleAchievements } from '../shared/constants/achievements.js';
+import { getCuratedPassageForLevel } from '../shared/constants/curatedPassages.js';
+import { getDeterministicDailyFallback } from '../shared/constants/dailyPassages.js';
+import { getLevelDefinition, LEVEL_DEFINITIONS } from '../shared/constants/levels.js';
 import {
   computeXpMilestone,
   getNextUtcMidnightIso,
   getStageForLevel,
   getUtcDateKey,
-} from '../shared/constants/stages';
+} from '../shared/constants/stages.js';
 import {
   computeTypingMetrics,
   evaluatePassCriteria,
   normalizePassageForTyping,
   roundToOneDecimal,
-} from '../shared/engine/calculations';
-import { CompleteGameSchema, StartGameSchema } from '../shared/schemas/game';
+} from '../shared/engine/calculations.js';
+import { CompleteGameSchema, StartGameSchema } from '../shared/schemas/game.js';
 import type {
   DashboardProgressData,
   RecentAchievementSummary,
   RecentSessionSummary,
   TypingSessionMode,
-} from '../shared/types/dashboard';
+} from '../shared/types/dashboard.js';
 import type {
   CompleteGameResponse,
   GameLevelsResponse,
   LevelWithProgress,
   PassageSource,
   StartGameResponse,
-} from '../shared/types/game';
-import type { LevelState, PlayerProgress } from '../shared/types/player';
+} from '../shared/types/game.js';
+import type { LevelState, PlayerProgress } from '../shared/types/player.js';
 import {
   commitAchievementUnlocks,
   prepareAchievementUnlocks,
-} from './_lib/achievements';
-import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware';
-import { getAdminFirestore } from './_lib/firebaseAdmin';
-import { generatePassageWithGemini } from './_lib/geminiClient';
+} from './_lib/achievements.js';
+import { AuthError, verifyRequestAuth, type VerifyIdTokenFn } from './_lib/authMiddleware.js';
+import { getAdminFirestore } from './_lib/firebaseAdmin.js';
+import { generatePassageWithGemini } from './_lib/geminiClient.js';
 import {
   getRequestPathname,
   sendError,
   sendSuccess,
   type ApiRequestLike,
   type ApiResponseLike,
-} from './_lib/http';
-import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit';
+} from './_lib/http.js';
+import { applyRateLimitHeaders, checkRateLimit } from './_lib/rateLimit.js';
 
 export interface QueryDocSnapLike {
   id: string;
